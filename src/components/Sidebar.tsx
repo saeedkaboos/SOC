@@ -1,5 +1,5 @@
 import React from 'react';
-import { Shield, Activity, Search, AlertTriangle, Users, Settings, Database, Crosshair, TerminalSquare, LogOut, X } from 'lucide-react';
+import { Shield, Activity, Search, AlertTriangle, Users, Settings, Database, Crosshair, TerminalSquare, LogOut, X, Wifi } from 'lucide-react';
 import { cn } from '../lib/utils';
 
 interface SidebarProps {
@@ -15,9 +15,11 @@ const navItems = [
   { name: 'Audit Logs', icon: Search },
   { name: 'User Sessions', icon: Users },
   { name: 'Network Assets', icon: Database },
+  { name: 'Local Network Scanner', icon: Wifi },
   { name: 'HTTP Traffic', icon: Activity },
   { name: 'Threat Intel', icon: Crosshair },
   { name: 'Honeypot Traps', icon: TerminalSquare },
+  { name: 'WAF Integrations', icon: Shield },
 ];
 
 export default function Sidebar({ activeTab, setActiveTab, isOpen, setIsOpen }: SidebarProps) {

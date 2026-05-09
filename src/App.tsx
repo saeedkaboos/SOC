@@ -10,6 +10,9 @@ import DetectionRules from './components/DetectionRules';
 import HoneypotTraps from './components/HoneypotTraps';
 import AuditLogs from './components/AuditLogs';
 import UserSessions from './components/UserSessions';
+import CopilotChat from './components/CopilotChat';
+import WafIntegrations from './components/WafIntegrations';
+import NetworkScanner from './components/NetworkScanner';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('Overview');
@@ -35,6 +38,10 @@ export default function App() {
         return <ThreatIntel />;
       case 'Honeypot Traps':
         return <HoneypotTraps />;
+      case 'WAF Integrations':
+        return <WafIntegrations />;
+      case 'Local Network Scanner':
+        return <NetworkScanner />;
       default:
         return (
           <div className="flex items-center justify-center h-full min-h-[400px] border border-slate-800 rounded-xl bg-slate-800/50 backdrop-blur-sm shadow-xl">
@@ -57,6 +64,7 @@ export default function App() {
             {renderContent()}
           </div>
         </main>
+        <CopilotChat />
       </div>
     </div>
   );

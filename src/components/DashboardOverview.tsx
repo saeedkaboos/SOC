@@ -15,6 +15,12 @@ export default function DashboardOverview() {
   
   const [recentAlerts, setRecentAlerts] = useState<any[]>([]);
 
+  const [hardwareData, setHardwareData] = useState<any[]>([
+    { time: '...', cpu: 0, ram: 0, network: 0 },
+    { time: '...', cpu: 0, ram: 0, network: 0 },
+    { time: '...', cpu: 0, ram: 0, network: 0 },
+  ]);
+
   useEffect(() => {
     fetch('/api/stats')
       .then(res => res.json())
@@ -46,6 +52,17 @@ export default function DashboardOverview() {
              ...prev,
              blockedIps: prev.blockedIps + 1,
           }));
+       } catch (e) {}
+    });
+
+    actSse.addEventListener('hardware_metrics', (e) => {
+       try {
+          const metrics = JSON.parse(e.data);
+          setHardwareData(prev => {
+             const newData = [...prev, { time: metrics.time, cpu: metrics.cpu, ram: metrics.ram, network: metrics.networkRx + metrics.networkTx }];
+             if (newData.length > 20) newData.shift();
+             return newData;
+          });
        } catch (e) {}
     });
 
@@ -123,23 +140,23 @@ export default function DashboardOverview() {
           className="lg:col-span-2 bg-slate-950 border border-slate-800 p-5 rounded-xl flex flex-col"
         >
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-slate-100 font-medium">Network Security Events</h3>
-            <select className="bg-slate-900 border border-slate-800 text-slate-300 text-xs rounded-md px-2 py-1 outline-none">
-              <option>Last 24 Hours</option>
-              <option>Last 7 Days</option>
-            </select>
+            <h3 className="text-slate-100 font-medium">Live Server Hardware & OS Metrics</h3>
+            <div className="text-xs text-emerald-400 animate-pulse flex items-center">
+              <span className="w-2 h-2 bg-emerald-500 rounded-full mr-2"></span>
+              Live Feed
+            </div>
           </div>
           <div className="h-72 w-full mt-2">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={networkData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+              <AreaChart data={hardwareData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                 <defs>
-                  <linearGradient id="colorTraffic" x1="0" y1="0" x2="0" y2="1">
+                  <linearGradient id="colorCpu" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3}/>
                     <stop offset="95%" stopColor="#3b82f6" stopOpacity={0}/>
                   </linearGradient>
-                  <linearGradient id="colorAnomalies" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#f43f5e" stopOpacity={0.3}/>
-                    <stop offset="95%" stopColor="#f43f5e" stopOpacity={0}/>
+                  <linearGradient id="colorRam" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#10b981" stopOpacity={0.3}/>
+                    <stop offset="95%" stopColor="#10b981" stopOpacity={0}/>
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
@@ -149,8 +166,8 @@ export default function DashboardOverview() {
                   contentStyle={{ backgroundColor: '#0f172a', borderColor: '#1e293b', color: '#f8fafc', borderRadius: '8px' }}
                   itemStyle={{ fontSize: '13px' }}
                 />
-                <Area type="monotone" dataKey="traffic" stroke="#3b82f6" strokeWidth={2} fillOpacity={1} fill="url(#colorTraffic)" name="Total Request" />
-                <Area type="monotone" dataKey="anomalies" stroke="#f43f5e" strokeWidth={2} fillOpacity={1} fill="url(#colorAnomalies)" name="Anomalies" />
+                <Area type="monotone" dataKey="cpu" stroke="#3b82f6" strokeWidth={2} fillOpacity={1} fill="url(#colorCpu)" name="CPU Usage (%)" />
+                <Area type="monotone" dataKey="ram" stroke="#10b981" strokeWidth={2} fillOpacity={1} fill="url(#colorRam)" name="RAM Usage (%)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
