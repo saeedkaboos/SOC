@@ -1,0 +1,41 @@
+rules:
+  - title: XSS Attempt Detected
+    id: 1a2b3c
+    logsource: web
+    detection:
+      selection:
+        payload:
+          - "<script>"
+          - "javascript:"
+          - "onerror="
+          - "onload="
+          - "alert("
+    level: High
+    
+  - title: SQL Injection Attempt
+    id: 4d5e6f
+    logsource: web
+    detection:
+      selection:
+        payload:
+          - "UNION SELECT"
+          - "SELECT *"
+          - "INSERT INTO"
+          - "UPDATE "
+          - "DELETE FROM"
+          - "DROP TABLE"
+          - "--"
+          - "#"
+    level: Critical
+
+  - title: Path Traversal Array
+    id: 7g8h9i
+    logsource: web
+    detection:
+      selection:
+        payload:
+          - "../"
+          - "..\\"
+          - "/etc/passwd"
+          - "/windows/win.ini"
+    level: High

@@ -1,0 +1,79 @@
+services:
+  # 1. Redis Message Broker
+  - type: redis
+    name: securesoc-redis
+    ipAllowList: [] # internal only
+
+  # 2. Go Web Agent (Sensor Pipeline)
+  - type: web
+    name: securesoc-go-agent
+    env: go
+    buildCommand: cd microservices/go-agent && go build -o agent main.go
+    startCommand: cd microservices/go-agent && ./agent
+    envVars:
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: securesoc-redis
+          property: connectionString
+      - key: TARGET_URL
+        value: "https://your-main-app-url.com" # The actual web app being protected
+
+  # 3. Go Syslog Agent (Server Monitoring Worker)
+  - type: worker
+    name: securesoc-syslog-agent
+    env: go
+    buildCommand: cd microservices/go-syslog-agent && go build -o syslog_agent main.go
+    startCommand: cd microservices/go-syslog-agent && ./syslog_agent
+    envVars:
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: securesoc-redis
+          property: connectionString
+      - key: LOG_FILE
+        value: "/var/log/auth.log" # You can mount specific log files into this container
+
+  # 4. Python Engine (Detection Engine with Sigma & Threat Intel)
+  - type: worker
+    name: securesoc-python-engine
+    env: python
+    buildCommand: cd microservices/python-engine && pip install -r requirements.txt
+    startCommand: cd microservices/python-engine && python analyzer.py
+    envVars:
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: securesoc-redis
+          property: connectionString
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: ABUSEIPDB_API_KEY
+        sync: false
+
+  # 5. Laravel Backend & React Frontend
+  - type: web
+    name: securesoc-dashboard
+    env: php
+    buildCommand: composer install && npm install && npm run build
+    startCommand: php artisan serve --host=0.0.0.0 --port=$PORT
+    envVars:
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_HOST
+        value: "your-supabase-db-host" # Setup in Render Dashboard
+
+  # 6. Go Honeypot (Deception Module)
+  - type: web
+    name: securesoc-honeypot
+    env: go
+    buildCommand: cd microservices/honeypot-go && go build -o honeypot main.go
+    startCommand: cd microservices/honeypot-go && ./honeypot
+    envVars:
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: securesoc-redis
+          property: connectionString
